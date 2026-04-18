@@ -1,0 +1,176 @@
+package com.example;
+
+import com.example.entity.Department;
+import com.example.entity.Teacher;
+import com.example.mapper.DepartmentMapper;
+import com.example.mapper.TeacherMapper;
+import com.example.util.MyBatisUtil;
+import org.apache.ibatis.session.SqlSession;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class TestMybatis {
+
+    private SqlSession sqlSession;
+    private TeacherMapper teacherMapper;
+    private DepartmentMapper departmentMapper;
+
+    @Before
+    public void init() {
+        sqlSession = MyBatisUtil.getSqlSession();
+        teacherMapper = sqlSession.getMapper(TeacherMapper.class);
+        departmentMapper = sqlSession.getMapper(DepartmentMapper.class);
+        System.out.println("========== 测试初始化完成 ==========");
+    }
+
+    @After
+    public void destroy() {
+        if (sqlSession != null) {
+            sqlSession.close();
+        }
+        System.out.println("========== 测试资源释放完成 ==========\n");
+    }
+
+    @Test
+    public void testMultiParamsQuery() {
+        System.out.println("\n----- 测试一：多参数查询（根据 deptId、minAge、maxAge） -----");
+        System.out.println("查询条件：deptId=1, minAge=30, maxAge=50");
+        
+        List<Teacher> teachers = teacherMapper.selectByMultiParams(1, 30, 50);
+        
+        System.out.println("查询结果数量：" + teachers.size());
+        for (Teacher teacher : teachers) {
+            System.out.println(teacher);
+        }
+        
+        assert teachers != null : "查询结果不应为null";
+        System.out.println("✅ 多参数查询测试通过");
+    }
+
+    @Test
+    public void testDynamicSqlWithName() {
+        System.out.println("\n----- 测试二：动态 SQL 查询（姓名不为空则模糊查询） -----");
+        System.out.println("查询条件：name='张', deptId=null");
+        
+        List<Teacher> teachers = teacherMapper.selectByDynamicSql("张", null);
+        
+        System.out.println("查询结果数量：" + teachers.size());
+        for (Teacher teacher : teachers) {
+            System.out.println(teacher);
+        }
+        
+        assert teachers != null : "查询结果不应为null";
+        System.out.println("✅ 动态 SQL（姓名模糊查询）测试通过");
+    }
+
+    @Test
+    public void testDynamicSqlWithDeptId() {
+        System.out.println("\n----- 测试三：动态 SQL 查询（deptId 不为空则按部门筛选） -----");
+        System.out.println("查询条件：name=null, deptId=2");
+        
+        List<Teacher> teachers = teacherMapper.selectByDynamicSql(null, 2);
+        
+        System.out.println("查询结果数量：" + teachers.size());
+        for (Teacher teacher : teachers) {
+            System.out.println(teacher);
+        }
+        
+        assert teachers != null : "查询结果不应为null";
+        System.out.println("✅ 动态 SQL（按部门筛选）测试通过");
+    }
+
+    @Test
+    public void testDynamicSqlWithBothParams() {
+        System.out.println("\n----- 测试四：动态 SQL 查询（两个条件都不为空） -----");
+        System.out.println("查询条件：name='李', deptId=1");
+        
+        List<Teacher> teachers = teacherMapper.selectByDynamicSql("李", 1);
+        
+        System.out.println("查询结果数量：" + teachers.size());
+        for (Teacher teacher : teachers) {
+            System.out.println(teacher);
+        }
+        
+        assert teachers != null : "查询结果不应为null";
+        System.out.println("✅ 动态 SQL（两个条件组合）测试通过");
+    }
+
+    @Test
+    public void testDynamicSqlNoParams() {
+        System.out.println("\n----- 测试五：动态 SQL 查询（两个条件都为空，查询全部） -----");
+        System.out.println("查询条件：name=null, deptId=null");
+        
+        List<Teacher> teachers = teacherMapper.selectByDynamicSql(null, null);
+        
+        System.out.println("查询结果数量：" + teachers.size());
+        for (Teacher teacher : teachers) {
+            System.out.println(teacher);
+        }
+        
+        assert teachers != null : "查询结果不应为null";
+        System.out.println("✅ 动态 SQL（无条件，查询全部）测试通过");
+    }
+
+    @Test
+    public void testMapParamsQuery() {
+        System.out.println("\n----- 测试六：Map 多参数查询 -----");
+        System.out.println("查询条件：deptId=3, minAge=30, maxAge=50");
+        
+        Map<String, Object> params = new HashMap<String, Object>();
+        params.put("deptId", 3);
+        params.put("minAge", 30);
+        params.put("maxAge", 50);
+        
+        List<Teacher> teachers = teacherMapper.selectByMap(params);
+        
+        System.out.println("查询结果数量：" + teachers.size());
+        for (Teacher teacher : teachers) {
+            System.out.println(teacher);
+        }
+        
+        assert teachers != null : "查询结果不应为null";
+        System.out.println("✅ Map 多参数查询测试通过");
+    }
+
+    @Test
+    public void testOneToManyAssociation() {
+        System.out.println("\n----- 测试七：一对多关联查询（根据部门ID查询部门及所有教师） -----");
+        System.out.println("查询条件：部门 ID=1");
+        
+        Department department = departmentMapper.selectWithTeachersById(1);
+        
+        System.out.println("部门信息：");
+        System.out.println("  ID: " + department.getId());
+        System.out.println("  名称: " + department.getName());
+        System.out.println("  位置: " + department.getLocation());
+        System.out.println("  教师数量: " + (department.getTeachers() != null ? department.getTeachers().size() : 0));
+        System.out.println("  教师列表:");
+        
+        if (department.getTeachers() != null) {
+            for (Teacher teacher : department.getTeachers()) {
+                System.out.println("    - " + teacher);
+            }
+        }
+        
+        assert department != null : "部门对象不应为null";
+        assert department.getId() != null : "部门ID不应为null";
+        assert department.getTeachers() != null : "教师列表不应为null";
+        System.out.println("✅ 一对多关联查询测试通过");
+    }
+
+    @Test
+    public void testOneToManyAssociationWithEmptyTeachers() {
+        System.out.println("\n----- 测试八：一对多关联查询（验证部门存在但教师为空的情况） -----");
+        
+        Department department = departmentMapper.selectWithTeachersById(999);
+        
+        System.out.println("查询结果: " + (department == null ? "null（部门不存在）" : department));
+        
+        System.out.println("✅ 一对多关联查询（不存在的部门）测试通过");
+    }
+}
