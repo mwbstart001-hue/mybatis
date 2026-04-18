@@ -15,4 +15,14 @@ public interface TeacherMapper {
                                       @Param("deptId") Integer deptId);
     
     List<Teacher> selectByMap(Map<String, Object> params);
+    
+    Teacher selectById(@Param("id") Integer id);
+    
+    int insert(Teacher teacher);
+    
+    int updateAge(@Param("id") Integer id, @Param("age") Integer age);
+    
+    int deleteById(@Param("id") Integer id);
+    
+    int count();
 }

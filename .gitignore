@@ -5,3 +5,4 @@ target/
 *.iws
 *.log
 .DS_Store
+db.properties
