@@ -11,6 +11,25 @@
         <result property="deptId" column="dept_id"/>
     </resultMap>
 
+    <select id="selectAll" resultMap="TeacherResultMap">
+        SELECT id, name, age, dept_id
+        FROM teacher
+        ORDER BY id
+    </select>
+
+    <select id="selectById" resultMap="TeacherResultMap">
+        SELECT id, name, age, dept_id
+        FROM teacher
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByDeptId" resultMap="TeacherResultMap">
+        SELECT id, name, age, dept_id
+        FROM teacher
+        WHERE dept_id = #{deptId}
+        ORDER BY id
+    </select>
+
     <select id="selectByMultiParams" resultMap="TeacherResultMap">
         SELECT id, name, age, dept_id
         FROM teacher
@@ -40,10 +59,8 @@
           AND age <= #{maxAge}
     </select>
 
-    <select id="selectById" resultMap="TeacherResultMap">
-        SELECT id, name, age, dept_id
-        FROM teacher
-        WHERE id = #{id}
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM teacher
     </select>
 
     <insert id="insert" parameterType="Teacher" useGeneratedKeys="true" keyProperty="id">
@@ -51,9 +68,11 @@
         VALUES (#{name}, #{age}, #{deptId})
     </insert>
 
-    <update id="updateAge">
+    <update id="updateById" parameterType="Teacher">
         UPDATE teacher
-        SET age = #{age}
+        SET name = #{name},
+            age = #{age},
+            dept_id = #{deptId}
         WHERE id = #{id}
     </update>
 
@@ -62,7 +81,8 @@
         WHERE id = #{id}
     </delete>
 
-    <select id="count" resultType="int">
-        SELECT COUNT(*) FROM teacher
-    </select>
+    <delete id="deleteByDeptId">
+        DELETE FROM teacher
+        WHERE dept_id = #{deptId}
+    </delete>
 </mapper>
