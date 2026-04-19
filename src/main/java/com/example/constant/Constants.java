@@ -76,5 +76,22 @@ public final class Constants {
         public static final String PARAM_MIN_AGE = "minAge";
         public static final String PARAM_MAX_AGE = "maxAge";
         public static final String PARAM_NAME = "name";
+        public static final String PARAM_ORDER_BY = "orderBy";
+        public static final String PARAM_LIST = "list";
+    }
+
+    public static final class OrderField {
+        private OrderField() {
+        }
+
+        public static final String ID = "id";
+        public static final String NAME = "name";
+        public static final String AGE = "age";
+        public static final String DEPT_ID = "dept_id";
+        public static final String DEFAULT = ID;
+
+        public static final java.util.Set<String> ALLOWED_ORDER_FIELDS = java.util.Collections.unmodifiableSet(
+                java.util.Arrays.asList(ID, NAME, AGE, DEPT_ID).stream().collect(java.util.stream.Collectors.toSet())
+        );
     }
 }

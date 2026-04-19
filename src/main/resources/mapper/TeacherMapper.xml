@@ -51,6 +51,30 @@
         </where>
     </select>
 
+    <select id="selectByDynamicSqlWithOrder" resultMap="TeacherResultMap">
+        SELECT id, name, age, dept_id
+        FROM teacher
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptId != null">
+                AND dept_id = #{deptId}
+            </if>
+        </where>
+        <if test="orderBy != null and orderBy != ''">
+            ORDER BY ${orderBy}
+        </if>
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teacher (name, age, dept_id)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.name}, #{item.age}, #{item.deptId})
+        </foreach>
+    </insert>
+
     <select id="selectByMap" parameterType="map" resultMap="TeacherResultMap">
         SELECT id, name, age, dept_id
         FROM teacher
