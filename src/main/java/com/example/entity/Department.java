@@ -8,6 +8,27 @@ public class Department {
     private String location;
     private List<Teacher> teachers;
 
+    public Department() {
+    }
+
+    public Department(String name, String location) {
+        this.name = name;
+        this.location = location;
+    }
+
+    public Department(Integer id, String name, String location) {
+        this.id = id;
+        this.name = name;
+        this.location = location;
+    }
+
+    public Department(Integer id, String name, String location, List<Teacher> teachers) {
+        this.id = id;
+        this.name = name;
+        this.location = location;
+        this.teachers = teachers;
+    }
+
     public Integer getId() {
         return id;
     }

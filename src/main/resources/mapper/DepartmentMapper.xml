@@ -4,28 +4,52 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.mapper.DepartmentMapper">
 
-    <resultMap id="DepartmentWithTeachersResultMap" type="Department">
-        <id property="id" column="dept_id"/>
-        <result property="name" column="dept_name"/>
-        <result property="location" column="dept_location"/>
-        <collection property="teachers" ofType="Teacher">
-            <id property="id" column="teacher_id"/>
-            <result property="name" column="teacher_name"/>
-            <result property="age" column="teacher_age"/>
-            <result property="deptId" column="teacher_dept_id"/>
-        </collection>
+    <resultMap id="DepartmentResultMap" type="Department">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="location" column="location"/>
     </resultMap>
 
-    <select id="selectWithTeachersById" resultMap="DepartmentWithTeachersResultMap">
-        SELECT d.id AS dept_id,
-               d.name AS dept_name,
-               d.location AS dept_location,
-               t.id AS teacher_id,
-               t.name AS teacher_name,
-               t.age AS teacher_age,
-               t.dept_id AS teacher_dept_id
-        FROM department d
-        LEFT JOIN teacher t ON d.id = t.dept_id
-        WHERE d.id = #{id}
+    <resultMap id="DepartmentWithTeachersResultMap" type="Department" extends="DepartmentResultMap">
+        <collection property="teachers" ofType="Teacher" column="id" select="com.example.mapper.TeacherMapper.selectByDeptId"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="DepartmentResultMap">
+        SELECT id, name, location
+        FROM department
+        ORDER BY id
     </select>
+
+    <select id="selectById" resultMap="DepartmentResultMap">
+        SELECT id, name, location
+        FROM department
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectWithTeachersById" resultMap="DepartmentWithTeachersResultMap">
+        SELECT id, name, location
+        FROM department
+        WHERE id = #{id}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM department
+    </select>
+
+    <insert id="insert" parameterType="Department" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO department (name, location)
+        VALUES (#{name}, #{location})
+    </insert>
+
+    <update id="updateById" parameterType="Department">
+        UPDATE department
+        SET name = #{name},
+            location = #{location}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM department
+        WHERE id = #{id}
+    </delete>
 </mapper>
