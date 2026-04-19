@@ -2,7 +2,12 @@ package com.example.entity;
 
 import java.util.List;
 
+/**
+ * 部门实体类
+ * 包含部门信息及下属教师列表（一对多关联）
+ */
 public class Department {
+
     private Integer id;
     private String name;
     private String location;
@@ -64,5 +69,43 @@ public class Department {
     @Override
     public String toString() {
         return "Department{id=" + id + ", name='" + name + "', location='" + location + "', teachers=" + teachers + "}";
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private Integer id;
+        private String name;
+        private String location;
+        private List<Teacher> teachers;
+
+        private Builder() {
+        }
+
+        public Builder id(Integer id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder location(String location) {
+            this.location = location;
+            return this;
+        }
+
+        public Builder teachers(List<Teacher> teachers) {
+            this.teachers = teachers;
+            return this;
+        }
+
+        public Department build() {
+            return new Department(id, name, location, teachers);
+        }
     }
 }
