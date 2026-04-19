@@ -94,4 +94,13 @@ public final class Constants {
                 java.util.Arrays.asList(ID, NAME, AGE, DEPT_ID).stream().collect(java.util.stream.Collectors.toSet())
         );
     }
+
+    public static final class BatchConfig {
+        private BatchConfig() {
+        }
+
+        public static final int DEFAULT_BATCH_SIZE = 100;
+
+        public static final int MAX_SQL_LENGTH = 1000000;
+    }
 }

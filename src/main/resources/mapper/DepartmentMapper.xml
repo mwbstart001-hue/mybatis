@@ -52,4 +52,13 @@
         DELETE FROM department
         WHERE id = #{id}
     </delete>
+
+    <select id="selectByIds" resultMap="DepartmentResultMap">
+        SELECT id, name, location
+        FROM department
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 </mapper>
