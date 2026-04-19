@@ -58,6 +58,28 @@ public interface TeacherMapper {
                                       @Param("deptId") Integer deptId);
 
     /**
+     * 动态SQL查询教师（支持排序）
+     * 使用 ${orderBy} 注入排序字段（需在 Service 层做白名单校验）
+     *
+     * @param name    教师姓名（模糊查询）
+     * @param deptId  部门ID
+     * @param orderBy 排序字段（如："age DESC", "name ASC"）
+     * @return 符合条件的教师列表
+     */
+    List<Teacher> selectByDynamicSqlWithOrder(@Param("name") String name,
+                                               @Param("deptId") Integer deptId,
+                                               @Param("orderBy") String orderBy);
+
+    /**
+     * 批量插入教师
+     * 使用 <foreach> 标签实现，避免循环单条插入
+     *
+     * @param teachers 教师列表
+     * @return 影响行数
+     */
+    int batchInsert(@Param("list") List<Teacher> teachers);
+
+    /**
      * 使用Map参数查询教师
      *
      * @param params 查询参数，包含：deptId, minAge, maxAge

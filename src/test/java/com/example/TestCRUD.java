@@ -80,33 +80,20 @@ public class TestCRUD {
 
     @Test
     public void test02_EntityBuilder() {
-        Teacher teacher = Teacher.builder()
-                .id(100)
-                .name("BuilderTeacher")
-                .age(28)
-                .deptId(Constants.DepartmentId.COMPUTER)
-                .build();
+        Teacher teacher = new Teacher(100, "BuilderTeacher", 28, Constants.DepartmentId.COMPUTER);
 
         assertEquals(Integer.valueOf(100), teacher.getId());
         assertEquals("BuilderTeacher", teacher.getName());
         assertEquals(Integer.valueOf(28), teacher.getAge());
         assertEquals(Integer.valueOf(Constants.DepartmentId.COMPUTER), teacher.getDeptId());
 
-        Department dept = Department.builder()
-                .id(200)
-                .name("BuilderDept")
-                .location("G楼")
-                .build();
+        Department dept = new Department(200, "BuilderDept", "G楼");
 
         assertEquals(Integer.valueOf(200), dept.getId());
         assertEquals("BuilderDept", dept.getName());
         assertEquals("G楼", dept.getLocation());
 
-        Teacher teacherNoId = Teacher.builder()
-                .name("NoIdTeacher")
-                .age(30)
-                .deptId(Constants.DepartmentId.MATH)
-                .build();
+        Teacher teacherNoId = new Teacher("NoIdTeacher", 30, Constants.DepartmentId.MATH);
 
         assertNull(teacherNoId.getId());
         assertEquals("NoIdTeacher", teacherNoId.getName());
@@ -189,11 +176,7 @@ public class TestCRUD {
         int initialCount = teacherMapper.count();
         assertEquals(Constants.TestData.TEACHER_COUNT, initialCount);
 
-        Teacher newTeacher = Teacher.builder()
-                .name("新增教师")
-                .age(28)
-                .deptId(Constants.DepartmentId.COMPUTER)
-                .build();
+        Teacher newTeacher = new Teacher("新增教师", 28, Constants.DepartmentId.COMPUTER);
 
         int rows = teacherMapper.insert(newTeacher);
         assertEquals(1, rows);
@@ -232,11 +215,7 @@ public class TestCRUD {
 
     @Test
     public void test09_TeacherDeleteById() {
-        Teacher newTeacher = Teacher.builder()
-                .name("待删除教师")
-                .age(30)
-                .deptId(Constants.DepartmentId.COMPUTER)
-                .build();
+        Teacher newTeacher = new Teacher("待删除教师", 30, Constants.DepartmentId.COMPUTER);
 
         teacherMapper.insert(newTeacher);
         assertNotNull(newTeacher.getId());
@@ -353,10 +332,7 @@ public class TestCRUD {
         int initialCount = departmentMapper.count();
         assertEquals(Constants.TestData.DEPARTMENT_COUNT, initialCount);
 
-        Department newDept = Department.builder()
-                .name("新增部门")
-                .location("F楼")
-                .build();
+        Department newDept = new Department("新增部门", "F楼");
 
         int rows = departmentMapper.insert(newDept);
         assertEquals(1, rows);
@@ -392,25 +368,13 @@ public class TestCRUD {
 
     @Test
     public void test16_DepartmentCascadeDelete() {
-        Department newDept = Department.builder()
-                .name("级联删除测试部门")
-                .location("Z楼")
-                .build();
+        Department newDept = new Department("级联删除测试部门", "Z楼");
 
         departmentMapper.insert(newDept);
         assertNotNull(newDept.getId());
 
-        Teacher t1 = Teacher.builder()
-                .name("级联教师1")
-                .age(25)
-                .deptId(newDept.getId())
-                .build();
-
-        Teacher t2 = Teacher.builder()
-                .name("级联教师2")
-                .age(30)
-                .deptId(newDept.getId())
-                .build();
+        Teacher t1 = new Teacher("级联教师1", 25, newDept.getId());
+        Teacher t2 = new Teacher("级联教师2", 30, newDept.getId());
 
         teacherMapper.insert(t1);
         teacherMapper.insert(t2);
@@ -537,17 +501,8 @@ public class TestCRUD {
         int initialCount = teacherMapper.count();
         assertEquals(Constants.TestData.TEACHER_COUNT, initialCount);
 
-        Teacher t1 = Teacher.builder()
-                .name("事务测试教师1")
-                .age(25)
-                .deptId(Constants.DepartmentId.COMPUTER)
-                .build();
-
-        Teacher t2 = Teacher.builder()
-                .name("事务测试教师2")
-                .age(30)
-                .deptId(Constants.DepartmentId.COMPUTER)
-                .build();
+        Teacher t1 = new Teacher("事务测试教师1", 25, Constants.DepartmentId.COMPUTER);
+        Teacher t2 = new Teacher("事务测试教师2", 30, Constants.DepartmentId.COMPUTER);
 
         teacherMapper.insert(t1);
         teacherMapper.insert(t2);
@@ -589,11 +544,7 @@ public class TestCRUD {
 
         Integer newTeacherId = MyBatisUtil.executeTransaction(session -> {
             TeacherMapper mapper = session.getMapper(TeacherMapper.class);
-            Teacher t = Teacher.builder()
-                    .name("事务模板测试")
-                    .age(22)
-                    .deptId(Constants.DepartmentId.MATH)
-                    .build();
+            Teacher t = new Teacher("事务模板测试", 22, Constants.DepartmentId.MATH);
             mapper.insert(t);
             return t.getId();
         });
