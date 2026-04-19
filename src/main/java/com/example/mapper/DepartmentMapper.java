@@ -66,4 +66,13 @@ public interface DepartmentMapper {
      * @return 影响行数
      */
     int deleteById(@Param("id") Integer id);
+
+    /**
+     * 根据ID列表批量查询部门
+     * 用于批量校验部门是否存在
+     *
+     * @param ids 部门ID列表
+     * @return 存在的部门列表
+     */
+    List<Department> selectByIds(@Param("ids") List<Integer> ids);
 }

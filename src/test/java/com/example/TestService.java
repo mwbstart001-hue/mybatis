@@ -66,6 +66,7 @@ public class TestService {
         assertTrue(Constants.OrderField.ALLOWED_ORDER_FIELDS.contains(Constants.OrderField.DEPT_ID));
         
         assertEquals("id", Constants.OrderField.DEFAULT);
+        assertEquals(100, Constants.BatchConfig.DEFAULT_BATCH_SIZE);
     }
 
     @Test
@@ -396,5 +397,95 @@ public class TestService {
         
         assertEquals(upperCase.get(0).getId(), lowerCase.get(0).getId());
         assertEquals(lowerCase.get(0).getId(), mixedCase.get(0).getId());
+    }
+
+    @Test
+    public void test34_DepartmentMapper_SelectByIds() {
+        List<Integer> ids = new ArrayList<Integer>();
+        ids.add(Constants.DepartmentId.COMPUTER);
+        ids.add(Constants.DepartmentId.MATH);
+        
+        List<Department> depts = departmentMapper.selectByIds(ids);
+        
+        assertNotNull(depts);
+        assertEquals(2, depts.size());
+    }
+
+    @Test
+    public void test35_BatchAddTeachers_DuplicateDeptValidation() {
+        int initialCount = teacherMapper.count();
+        
+        List<Teacher> teachers = new ArrayList<Teacher>();
+        for (int i = 0; i < 5; i++) {
+            teachers.add(new Teacher("重复部门教师" + i, 25 + i, Constants.DepartmentId.COMPUTER));
+        }
+        
+        int rows = teacherMapper.batchInsert(teachers);
+        assertEquals(5, rows);
+        
+        for (Teacher t : teachers) {
+            assertNotNull(t.getId());
+            assertTrue(t.getId() > 0);
+        }
+        
+        int afterCount = teacherMapper.count();
+        assertEquals(initialCount + 5, afterCount);
+    }
+
+    @Test(expected = BusinessException.class)
+    public void test36_BatchAddTeachers_InvalidDept() {
+        List<Teacher> teachers = new ArrayList<Teacher>();
+        teachers.add(new Teacher("有效部门教师", 25, Constants.DepartmentId.COMPUTER));
+        teachers.add(new Teacher("无效部门教师", 26, 99999));
+        teachers.add(new Teacher("另一个有效教师", 27, Constants.DepartmentId.MATH));
+        
+        teacherService.batchAddTeachers(teachers);
+    }
+
+    @Test(expected = BusinessException.class)
+    public void test37_BatchAddTeachers_EmptyList() {
+        teacherService.batchAddTeachers(null);
+    }
+
+    @Test(expected = BusinessException.class)
+    public void test38_BatchAddTeachers_EmptyArrayList() {
+        teacherService.batchAddTeachers(new ArrayList<Teacher>());
+    }
+
+    @Test
+    public void test39_BatchAddTeachers_SmallBatch() {
+        int initialCount = teacherMapper.count();
+        
+        List<Teacher> teachers = new ArrayList<Teacher>();
+        teachers.add(new Teacher("小批量1", 25, Constants.DepartmentId.COMPUTER));
+        teachers.add(new Teacher("小批量2", 26, Constants.DepartmentId.COMPUTER));
+        
+        int rows = teacherMapper.batchInsert(teachers);
+        assertEquals(2, rows);
+        
+        int afterCount = teacherMapper.count();
+        assertEquals(initialCount + 2, afterCount);
+    }
+
+    @Test
+    public void test40_DepartmentSelectByIds_WithNonExistentId() {
+        List<Integer> ids = new ArrayList<Integer>();
+        ids.add(Constants.DepartmentId.COMPUTER);
+        ids.add(99999);
+        ids.add(Constants.DepartmentId.MATH);
+        
+        List<Department> depts = departmentMapper.selectByIds(ids);
+        
+        assertNotNull(depts);
+        assertEquals(2, depts.size());
+        
+        boolean hasComputer = false;
+        boolean hasMath = false;
+        for (Department d : depts) {
+            if (d.getId().equals(Constants.DepartmentId.COMPUTER)) hasComputer = true;
+            if (d.getId().equals(Constants.DepartmentId.MATH)) hasMath = true;
+        }
+        assertTrue(hasComputer);
+        assertTrue(hasMath);
     }
 }
