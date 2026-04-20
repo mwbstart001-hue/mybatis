@@ -9,19 +9,6 @@ public class Teacher {
     public Teacher() {
     }
 
-    public Teacher(String name, Integer age, Integer deptId) {
-        this.name = name;
-        this.age = age;
-        this.deptId = deptId;
-    }
-
-    public Teacher(Integer id, String name, Integer age, Integer deptId) {
-        this.id = id;
-        this.name = name;
-        this.age = age;
-        this.deptId = deptId;
-    }
-
     public Integer getId() {
         return id;
     }
@@ -52,6 +39,46 @@ public class Teacher {
 
     public void setDeptId(Integer deptId) {
         this.deptId = deptId;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private Integer id;
+        private String name;
+        private Integer age;
+        private Integer deptId;
+
+        public Builder id(Integer id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder age(Integer age) {
+            this.age = age;
+            return this;
+        }
+
+        public Builder deptId(Integer deptId) {
+            this.deptId = deptId;
+            return this;
+        }
+
+        public Teacher build() {
+            Teacher teacher = new Teacher();
+            teacher.setId(this.id);
+            teacher.setName(this.name);
+            teacher.setAge(this.age);
+            teacher.setDeptId(this.deptId);
+            return teacher;
+        }
     }
 
     @Override

@@ -11,24 +11,6 @@ public class Department {
     public Department() {
     }
 
-    public Department(String name, String location) {
-        this.name = name;
-        this.location = location;
-    }
-
-    public Department(Integer id, String name, String location) {
-        this.id = id;
-        this.name = name;
-        this.location = location;
-    }
-
-    public Department(Integer id, String name, String location, List<Teacher> teachers) {
-        this.id = id;
-        this.name = name;
-        this.location = location;
-        this.teachers = teachers;
-    }
-
     public Integer getId() {
         return id;
     }
@@ -61,8 +43,49 @@ public class Department {
         this.teachers = teachers;
     }
 
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private Integer id;
+        private String name;
+        private String location;
+        private List<Teacher> teachers;
+
+        public Builder id(Integer id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder location(String location) {
+            this.location = location;
+            return this;
+        }
+
+        public Builder teachers(List<Teacher> teachers) {
+            this.teachers = teachers;
+            return this;
+        }
+
+        public Department build() {
+            Department department = new Department();
+            department.setId(this.id);
+            department.setName(this.name);
+            department.setLocation(this.location);
+            department.setTeachers(this.teachers);
+            return department;
+        }
+    }
+
     @Override
     public String toString() {
-        return "Department{id=" + id + ", name='" + name + "', location='" + location + "', teachers=" + teachers + "}";
+        return "Department{id=" + id + ", name='" + name + "', location='" + location + 
+               "', teachersCount=" + (teachers != null ? teachers.size() : 0) + "}";
     }
 }
