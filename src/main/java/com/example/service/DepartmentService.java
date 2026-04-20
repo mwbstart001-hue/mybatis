@@ -8,6 +8,7 @@ import com.example.mapper.DepartmentMapper;
 import com.example.mapper.TeacherMapper;
 import com.example.util.MyBatisUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DepartmentService {
@@ -103,19 +104,22 @@ public class DepartmentService {
             finalPageParam = pageParam;
         }
         
-        // 1. 统计符合条件的总数
-        long total = MyBatisUtil.executeQuery(session -> {
+        return MyBatisUtil.executeQuery(session -> {
             DepartmentMapper mapper = session.getMapper(DepartmentMapper.class);
-            return mapper.countByCondition(finalName);
+            
+            // 1. 统计符合条件的总数
+            int total = mapper.countByCondition(finalName);
+            
+            // 2. 短路优化：count = 0 时直接返回空 PageResult
+            if (total == 0) {
+                return new PageResult<>(new ArrayList<Department>(), 0, finalPageParam.getPageNum(), finalPageParam.getPageSize());
+            }
+            
+            // 3. 查询分页数据（同一个 session，保证事务一致性）
+            List<Department> list = mapper.selectByPage(finalName, finalPageParam.getOffset(), finalPageParam.getLimit());
+            
+            // 4. 组装分页结果
+            return new PageResult<>(list, total, finalPageParam.getPageNum(), finalPageParam.getPageSize());
         });
-        
-        // 2. 查询分页数据
-        List<Department> list = MyBatisUtil.executeQuery(session -> {
-            DepartmentMapper mapper = session.getMapper(DepartmentMapper.class);
-            return mapper.selectByPage(finalName, finalPageParam.getOffset(), finalPageParam.getLimit());
-        });
-        
-        // 3. 组装分页结果
-        return new PageResult<>(list, total, finalPageParam.getPageNum(), finalPageParam.getPageSize());
     }
 }
