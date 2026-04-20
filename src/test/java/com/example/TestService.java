@@ -149,10 +149,17 @@ public class TestService {
 
     @Test
     public void test11_TeacherService_AddTeacher_WithValidation() {
-        Department dept = new Department("临时测试部门", "Z楼");
+        Department dept = Department.builder()
+                .name("临时测试部门")
+                .location("Z楼")
+                .build();
         departmentMapper.insert(dept);
         
-        Teacher teacher = new Teacher("临时测试教师", 30, dept.getId());
+        Teacher teacher = Teacher.builder()
+                .name("临时测试教师")
+                .age(30)
+                .deptId(dept.getId())
+                .build();
         int rows = teacherMapper.insert(teacher);
         
         assertEquals(1, rows);
@@ -176,7 +183,11 @@ public class TestService {
 
     @Test(expected = BusinessException.class)
     public void test13_TeacherService_AddTeacher_EmptyName() {
-        Teacher teacher = new Teacher("   ", 30, Constants.DepartmentId.COMPUTER);
+        Teacher teacher = Teacher.builder()
+                .name("   ")
+                .age(30)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build();
         teacherService.addTeacher(teacher);
     }
 
@@ -190,16 +201,32 @@ public class TestService {
 
     @Test(expected = BusinessException.class)
     public void test15_TeacherService_AddTeacher_InvalidDeptId() {
-        Teacher teacher = new Teacher("测试", 30, 99999);
+        Teacher teacher = Teacher.builder()
+                .name("测试")
+                .age(30)
+                .deptId(99999)
+                .build();
         teacherService.addTeacher(teacher);
     }
 
     @Test
     public void test16_BatchInsert_ThreeTeachers() {
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("批量教师1", 25, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("批量教师2", 26, Constants.DepartmentId.MATH));
-        teachers.add(new Teacher("批量教师3", 27, Constants.DepartmentId.FOREIGN_LANGUAGE));
+        teachers.add(Teacher.builder()
+                .name("批量教师1")
+                .age(25)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("批量教师2")
+                .age(26)
+                .deptId(Constants.DepartmentId.MATH)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("批量教师3")
+                .age(27)
+                .deptId(Constants.DepartmentId.FOREIGN_LANGUAGE)
+                .build());
         
         int rows = teacherMapper.batchInsert(teachers);
         
@@ -217,7 +244,11 @@ public class TestService {
     @Test
     public void test17_BatchInsert_OneTeacher() {
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("单个批量教师", 35, Constants.DepartmentId.COMPUTER));
+        teachers.add(Teacher.builder()
+                .name("单个批量教师")
+                .age(35)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
         
         int rows = teacherMapper.batchInsert(teachers);
         
@@ -228,8 +259,16 @@ public class TestService {
     @Test
     public void test18_BatchInsert_GeneratedKeysBackfill() {
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("回填测试1", 40, Constants.DepartmentId.MATH));
-        teachers.add(new Teacher("回填测试2", 41, Constants.DepartmentId.MATH));
+        teachers.add(Teacher.builder()
+                .name("回填测试1")
+                .age(40)
+                .deptId(Constants.DepartmentId.MATH)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("回填测试2")
+                .age(41)
+                .deptId(Constants.DepartmentId.MATH)
+                .build());
         
         teacherMapper.batchInsert(teachers);
         
@@ -244,9 +283,21 @@ public class TestService {
     @Test
     public void test19_BatchInsert_WithOrderVerify() {
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("排序A", 50, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("排序B", 30, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("排序C", 40, Constants.DepartmentId.COMPUTER));
+        teachers.add(Teacher.builder()
+                .name("排序A")
+                .age(50)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("排序B")
+                .age(30)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("排序C")
+                .age(40)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
         
         teacherMapper.batchInsert(teachers);
         
@@ -297,7 +348,10 @@ public class TestService {
 
     @Test(expected = BusinessException.class)
     public void test25_DepartmentService_AddDepartment_EmptyName() {
-        Department dept = new Department("   ", "测试楼");
+        Department dept = Department.builder()
+                .name("   ")
+                .location("测试楼")
+                .build();
         departmentService.addDepartment(dept);
     }
 
@@ -320,11 +374,22 @@ public class TestService {
 
     @Test
     public void test29_DepartmentService_CascadeDeleteTransaction() {
-        Department testDept = new Department("测试级联删除部门", "X楼");
+        Department testDept = Department.builder()
+                .name("测试级联删除部门")
+                .location("X楼")
+                .build();
         departmentMapper.insert(testDept);
         
-        Teacher t1 = new Teacher("级联教师1", 30, testDept.getId());
-        Teacher t2 = new Teacher("级联教师2", 31, testDept.getId());
+        Teacher t1 = Teacher.builder()
+                .name("级联教师1")
+                .age(30)
+                .deptId(testDept.getId())
+                .build();
+        Teacher t2 = Teacher.builder()
+                .name("级联教师2")
+                .age(31)
+                .deptId(testDept.getId())
+                .build();
         List<Teacher> teachers = new ArrayList<Teacher>();
         teachers.add(t1);
         teachers.add(t2);
@@ -345,9 +410,21 @@ public class TestService {
     @Test
     public void test30_MapperBatchInsertDirect() {
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("直接批量1", 22, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("直接批量2", 23, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("直接批量3", 24, Constants.DepartmentId.COMPUTER));
+        teachers.add(Teacher.builder()
+                .name("直接批量1")
+                .age(22)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("直接批量2")
+                .age(23)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("直接批量3")
+                .age(24)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
         
         int rows = teacherMapper.batchInsert(teachers);
         assertEquals(3, rows);
@@ -370,10 +447,17 @@ public class TestService {
     public void test32_ServiceLayerTransactionControl() {
         int initialCount = teacherMapper.count();
         
-        Department testDept = new Department("事务测试部门", "Y楼");
+        Department testDept = Department.builder()
+                .name("事务测试部门")
+                .location("Y楼")
+                .build();
         departmentMapper.insert(testDept);
         
-        Teacher teacher = new Teacher("事务测试教师", 35, testDept.getId());
+        Teacher teacher = Teacher.builder()
+                .name("事务测试教师")
+                .age(35)
+                .deptId(testDept.getId())
+                .build();
         teacherMapper.insert(teacher);
         
         int afterInsert = teacherMapper.count();
@@ -417,7 +501,11 @@ public class TestService {
         
         List<Teacher> teachers = new ArrayList<Teacher>();
         for (int i = 0; i < 5; i++) {
-            teachers.add(new Teacher("重复部门教师" + i, 25 + i, Constants.DepartmentId.COMPUTER));
+            teachers.add(Teacher.builder()
+                    .name("重复部门教师" + i)
+                    .age(25 + i)
+                    .deptId(Constants.DepartmentId.COMPUTER)
+                    .build());
         }
         
         int rows = teacherMapper.batchInsert(teachers);
@@ -435,9 +523,21 @@ public class TestService {
     @Test(expected = BusinessException.class)
     public void test36_BatchAddTeachers_InvalidDept() {
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("有效部门教师", 25, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("无效部门教师", 26, 99999));
-        teachers.add(new Teacher("另一个有效教师", 27, Constants.DepartmentId.MATH));
+        teachers.add(Teacher.builder()
+                .name("有效部门教师")
+                .age(25)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("无效部门教师")
+                .age(26)
+                .deptId(99999)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("另一个有效教师")
+                .age(27)
+                .deptId(Constants.DepartmentId.MATH)
+                .build());
         
         teacherService.batchAddTeachers(teachers);
     }
@@ -457,8 +557,16 @@ public class TestService {
         int initialCount = teacherMapper.count();
         
         List<Teacher> teachers = new ArrayList<Teacher>();
-        teachers.add(new Teacher("小批量1", 25, Constants.DepartmentId.COMPUTER));
-        teachers.add(new Teacher("小批量2", 26, Constants.DepartmentId.COMPUTER));
+        teachers.add(Teacher.builder()
+                .name("小批量1")
+                .age(25)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
+        teachers.add(Teacher.builder()
+                .name("小批量2")
+                .age(26)
+                .deptId(Constants.DepartmentId.COMPUTER)
+                .build());
         
         int rows = teacherMapper.batchInsert(teachers);
         assertEquals(2, rows);
