@@ -227,19 +227,22 @@ public class TeacherService {
             finalPageParam = pageParam;
         }
         
-        // 1. 统计符合条件的总数
-        long total = MyBatisUtil.executeQuery(session -> {
+        return MyBatisUtil.executeQuery(session -> {
             TeacherMapper mapper = session.getMapper(TeacherMapper.class);
-            return mapper.countByCondition(finalName, finalDeptId);
+            
+            // 1. 统计符合条件的总数
+            int total = mapper.countByCondition(finalName, finalDeptId);
+            
+            // 2. 短路优化：count = 0 时直接返回空 PageResult
+            if (total == 0) {
+                return new PageResult<>(new ArrayList<Teacher>(), 0, finalPageParam.getPageNum(), finalPageParam.getPageSize());
+            }
+            
+            // 3. 查询分页数据（同一个 session，保证事务一致性）
+            List<Teacher> list = mapper.selectByPage(finalName, finalDeptId, finalPageParam.getOffset(), finalPageParam.getLimit());
+            
+            // 4. 组装分页结果
+            return new PageResult<>(list, total, finalPageParam.getPageNum(), finalPageParam.getPageSize());
         });
-        
-        // 2. 查询分页数据
-        List<Teacher> list = MyBatisUtil.executeQuery(session -> {
-            TeacherMapper mapper = session.getMapper(TeacherMapper.class);
-            return mapper.selectByPage(finalName, finalDeptId, finalPageParam.getOffset(), finalPageParam.getLimit());
-        });
-        
-        // 3. 组装分页结果
-        return new PageResult<>(list, total, finalPageParam.getPageNum(), finalPageParam.getPageSize());
     }
 }

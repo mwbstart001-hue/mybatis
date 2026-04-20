@@ -181,4 +181,50 @@ public class TestPagination {
         PageResult<Teacher> result3 = new PageResult<>(null, 0, 1, 5);
         assertEquals(0, result3.getTotalPages());
     }
+
+    @Test
+    public void test11_TeacherPagination_ShortCircuit_ZeroCount() {
+        // 测试教师分页：count=0 时短路返回空 PageResult
+        PageParam pageParam = new PageParam(1, 10);
+        // 使用不存在的教师姓名和不存在的部门ID，确保 count=0
+        PageResult<Teacher> result = teacherService.queryByPage("不存在的教师姓名", 999999, pageParam);
+
+        assertNotNull(result);
+        assertNotNull(result.getList());
+        assertEquals(0, result.getTotal());
+        assertEquals(0, result.getList().size());
+        assertEquals(0, result.getTotalPages());
+        assertEquals(1, result.getPageNum());
+        assertEquals(10, result.getPageSize());
+    }
+
+    @Test
+    public void test12_TeacherPagination_ShortCircuit_NonExistentDept() {
+        // 测试教师分页：使用不存在的部门ID，确保 count=0 短路
+        PageParam pageParam = new PageParam(1, 10);
+        // 使用存在的教师姓名前缀，但不存在的部门ID
+        PageResult<Teacher> result = teacherService.queryByPage("张", 999999, pageParam);
+
+        assertNotNull(result);
+        assertNotNull(result.getList());
+        assertEquals(0, result.getTotal());
+        assertEquals(0, result.getList().size());
+        assertEquals(0, result.getTotalPages());
+    }
+
+    @Test
+    public void test13_DepartmentPagination_ShortCircuit_ZeroCount() {
+        // 测试部门分页：count=0 时短路返回空 PageResult
+        PageParam pageParam = new PageParam(1, 10);
+        // 使用不存在的部门名称，确保 count=0
+        PageResult<Department> result = departmentService.queryByPage("不存在的部门名称XXXX", pageParam);
+
+        assertNotNull(result);
+        assertNotNull(result.getList());
+        assertEquals(0, result.getTotal());
+        assertEquals(0, result.getList().size());
+        assertEquals(0, result.getTotalPages());
+        assertEquals(1, result.getPageNum());
+        assertEquals(10, result.getPageSize());
+    }
 }
