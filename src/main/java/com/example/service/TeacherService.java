@@ -1,5 +1,7 @@
 package com.example.service;
 
+import com.example.common.PageParam;
+import com.example.common.PageResult;
 import com.example.constant.Constants;
 import com.example.entity.Teacher;
 import com.example.exception.BusinessException;
@@ -204,5 +206,40 @@ public class TeacherService {
         }
         
         return field + " " + direction;
+    }
+
+    /**
+     * 分页查询教师
+     * 支持姓名模糊查询和部门ID过滤
+     * 
+     * @param name     教师姓名（模糊查询）
+     * @param deptId   部门ID
+     * @param pageParam 分页参数
+     * @return 分页结果
+     */
+    public PageResult<Teacher> queryByPage(String name, Integer deptId, PageParam pageParam) {
+        final String finalName = name;
+        final Integer finalDeptId = deptId;
+        final PageParam finalPageParam;
+        if (pageParam == null) {
+            finalPageParam = new PageParam();
+        } else {
+            finalPageParam = pageParam;
+        }
+        
+        // 1. 统计符合条件的总数
+        long total = MyBatisUtil.executeQuery(session -> {
+            TeacherMapper mapper = session.getMapper(TeacherMapper.class);
+            return mapper.countByCondition(finalName, finalDeptId);
+        });
+        
+        // 2. 查询分页数据
+        List<Teacher> list = MyBatisUtil.executeQuery(session -> {
+            TeacherMapper mapper = session.getMapper(TeacherMapper.class);
+            return mapper.selectByPage(finalName, finalDeptId, finalPageParam.getOffset(), finalPageParam.getLimit());
+        });
+        
+        // 3. 组装分页结果
+        return new PageResult<>(list, total, finalPageParam.getPageNum(), finalPageParam.getPageSize());
     }
 }

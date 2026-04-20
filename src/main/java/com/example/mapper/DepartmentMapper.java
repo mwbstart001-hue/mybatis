@@ -75,4 +75,26 @@ public interface DepartmentMapper {
      * @return 存在的部门列表
      */
     List<Department> selectByIds(@Param("ids") List<Integer> ids);
+
+    /**
+     * 分页查询部门
+     * 支持部门名称模糊查询
+     *
+     * @param name   部门名称（模糊查询）
+     * @param offset 偏移量
+     * @param limit  限制数
+     * @return 符合条件的部门列表
+     */
+    List<Department> selectByPage(@Param("name") String name,
+                                 @Param("offset") int offset,
+                                 @Param("limit") int limit);
+
+    /**
+     * 统计符合条件的部门数量
+     * 与 selectByPage 使用相同的条件
+     *
+     * @param name 部门名称（模糊查询）
+     * @return 符合条件的部门总数
+     */
+    int countByCondition(@Param("name") String name);
 }

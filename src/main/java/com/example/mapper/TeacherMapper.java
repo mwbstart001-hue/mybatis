@@ -126,4 +126,30 @@ public interface TeacherMapper {
      * @return 影响行数
      */
     int deleteByDeptId(@Param("deptId") Integer deptId);
+
+    /**
+     * 分页查询教师
+     * 支持姓名模糊查询和部门ID过滤
+     *
+     * @param name   教师姓名（模糊查询）
+     * @param deptId 部门ID
+     * @param offset 偏移量
+     * @param limit  限制数
+     * @return 符合条件的教师列表
+     */
+    List<Teacher> selectByPage(@Param("name") String name,
+                                @Param("deptId") Integer deptId,
+                                @Param("offset") int offset,
+                                @Param("limit") int limit);
+
+    /**
+     * 统计符合条件的教师数量
+     * 与 selectByPage 使用相同的条件
+     *
+     * @param name   教师姓名（模糊查询）
+     * @param deptId 部门ID
+     * @return 符合条件的教师总数
+     */
+    int countByCondition(@Param("name") String name,
+                         @Param("deptId") Integer deptId);
 }

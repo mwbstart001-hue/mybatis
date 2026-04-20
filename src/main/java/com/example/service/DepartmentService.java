@@ -1,5 +1,7 @@
 package com.example.service;
 
+import com.example.common.PageParam;
+import com.example.common.PageResult;
 import com.example.entity.Department;
 import com.example.exception.BusinessException;
 import com.example.mapper.DepartmentMapper;
@@ -82,5 +84,38 @@ public class DepartmentService {
             DepartmentMapper mapper = session.getMapper(DepartmentMapper.class);
             return mapper.count();
         });
+    }
+
+    /**
+     * 分页查询部门
+     * 支持部门名称模糊查询
+     * 
+     * @param name     部门名称（模糊查询）
+     * @param pageParam 分页参数
+     * @return 分页结果
+     */
+    public PageResult<Department> queryByPage(String name, PageParam pageParam) {
+        final String finalName = name;
+        final PageParam finalPageParam;
+        if (pageParam == null) {
+            finalPageParam = new PageParam();
+        } else {
+            finalPageParam = pageParam;
+        }
+        
+        // 1. 统计符合条件的总数
+        long total = MyBatisUtil.executeQuery(session -> {
+            DepartmentMapper mapper = session.getMapper(DepartmentMapper.class);
+            return mapper.countByCondition(finalName);
+        });
+        
+        // 2. 查询分页数据
+        List<Department> list = MyBatisUtil.executeQuery(session -> {
+            DepartmentMapper mapper = session.getMapper(DepartmentMapper.class);
+            return mapper.selectByPage(finalName, finalPageParam.getOffset(), finalPageParam.getLimit());
+        });
+        
+        // 3. 组装分页结果
+        return new PageResult<>(list, total, finalPageParam.getPageNum(), finalPageParam.getPageSize());
     }
 }
