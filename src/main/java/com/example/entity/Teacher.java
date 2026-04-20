@@ -6,6 +6,22 @@ public class Teacher {
     private Integer age;
     private Integer deptId;
 
+    public Teacher() {
+    }
+
+    public Teacher(String name, Integer age, Integer deptId) {
+        this.name = name;
+        this.age = age;
+        this.deptId = deptId;
+    }
+
+    public Teacher(Integer id, String name, Integer age, Integer deptId) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+        this.deptId = deptId;
+    }
+
     public Integer getId() {
         return id;
     }
