@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  CourseMapper XML 配置文件
+  
+  实现课程的增删改查及多对多关联查询
+  
+  多对多关系设计：
+  - 课程表: course
+  - 教师表: teacher
+  - 关联表: teacher_course（包含学期信息）
+  
+  关联查询方式：
+  - 使用嵌套查询（Nested Select）实现多对多关联
+  - 先查询课程，再查询关联表，最后查询教师
+-->
+<mapper namespace="com.example.mapper.CourseMapper">
+
+    <!--
+      课程基本结果映射
+      映射 course 表的字段到 Course 实体类
+    -->
+    <resultMap id="CourseResultMap" type="Course">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="credit" column="credit"/>
+        <result property="hours" column="hours"/>
+        <result property="deptId" column="dept_id"/>
+    </resultMap>
+
+    <!--
+      课程-教师关联结果映射（多对多）
+      包含关联表的学期信息和教师信息
+      
+      关联查询说明：
+      1. 主查询：查询课程信息
+      2. 嵌套查询1：通过 course_id 查询关联表 teacher_course
+      3. 嵌套查询2：通过 teacher_id 查询教师信息
+      
+      注意：使用 collection 标签实现多对多关联
+    -->
+    <resultMap id="CourseWithTeachersResultMap" type="Course" extends="CourseResultMap">
+        <!--
+          collection 标签用于映射多对多关联
+          property: 实体类中的属性名
+          ofType: 集合中的元素类型
+          column: 传递给嵌套查询的列
+          select: 嵌套查询的语句 ID
+          
+          这里使用嵌套查询方式：
+          - 先查询课程
+          - 再通过 course_id 查询 teacher_course 关联表
+        -->
+        <collection property="teacherCourses" 
+                    ofType="TeacherCourse"
+                    column="id" 
+                    select="selectTeacherCourseByCourseId"/>
+    </resultMap>
+
+    <!--
+      教师-课程关联结果映射
+      映射 teacher_course 关联表，并包含关联的教师和课程对象
+      
+      关联关系：
+      - 关联表 teacher_course 与教师是多对一关系
+      - 关联表 teacher_course 与课程是多对一关系
+    -->
+    <resultMap id="TeacherCourseResultMap" type="TeacherCourse">
+        <id property="id" column="id"/>
+        <result property="teacherId" column="teacher_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="semester" column="semester"/>
+        <result property="schoolYear" column="school_year"/>
+        <result property="classHours" column="class_hours"/>
+        <result property="createdAt" column="created_at"/>
+        
+        <!--
+          多对一关联：关联表 -> 教师
+          使用嵌套查询方式查询教师信息
+        -->
+        <association property="teacher" 
+                     column="teacher_id"
+                     select="com.example.mapper.TeacherMapper.selectById"/>
+    </resultMap>
+
+    <!--
+      查询所有课程
+      
+      SQL: SELECT id, name, credit, hours, dept_id FROM course ORDER BY id
+      
+      使用 CourseResultMap 映射结果
+    -->
+    <select id="selectAll" resultMap="CourseResultMap">
+        SELECT id, name, credit, hours, dept_id
+        FROM course
+        ORDER BY id
+    </select>
+
+    <!--
+      按 ID 查询课程
+      
+      SQL: SELECT id, name, credit, hours, dept_id FROM course WHERE id = ?
+    -->
+    <select id="selectById" resultMap="CourseResultMap">
+        SELECT id, name, credit, hours, dept_id
+        FROM course
+        WHERE id = #{id}
+    </select>
+
+    <!--
+      按 ID 查询课程及其授课教师（多对多关联）
+      
+      使用 CourseWithTeachersResultMap 结果映射
+      该结果映射包含嵌套查询，会自动查询关联的教师信息
+      
+      执行流程：
+      1. 执行主查询：SELECT * FROM course WHERE id = ?
+      2. 对于每一条课程记录，执行嵌套查询：
+         SELECT * FROM teacher_course WHERE course_id = ?
+      3. 对于每一条关联记录，执行嵌套查询：
+         SELECT * FROM teacher WHERE id = ?
+    -->
+    <select id="selectWithTeachers" resultMap="CourseWithTeachersResultMap">
+        SELECT id, name, credit, hours, dept_id
+        FROM course
+        WHERE id = #{id}
+    </select>
+
+    <!--
+      按部门 ID 查询课程
+      
+      SQL: SELECT id, name, credit, hours, dept_id 
+           FROM course WHERE dept_id = ? ORDER BY id
+    -->
+    <select id="selectByDeptId" resultMap="CourseResultMap">
+        SELECT id, name, credit, hours, dept_id
+        FROM course
+        WHERE dept_id = #{deptId}
+        ORDER BY id
+    </select>
+
+    <!--
+      统计课程数量
+      
+      SQL: SELECT COUNT(*) FROM course
+      resultType="int" 表示返回整数类型
+    -->
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM course
+    </select>
+
+    <!--
+      嵌套查询：通过课程 ID 查询关联表记录
+      
+      这是一个内部使用的查询语句，被 CourseWithTeachersResultMap 中的 collection 引用
+      
+      SQL: SELECT * FROM teacher_course WHERE course_id = ?
+      
+      使用 TeacherCourseResultMap 映射结果
+      该结果映射会进一步查询教师信息
+    -->
+    <select id="selectTeacherCourseByCourseId" resultMap="TeacherCourseResultMap">
+        SELECT id, teacher_id, course_id, semester, school_year, class_hours, created_at
+        FROM teacher_course
+        WHERE course_id = #{courseId}
+        ORDER BY semester
+    </select>
+
+    <!--
+      插入课程
+      
+      配置说明：
+      - useGeneratedKeys="true": 启用自动生成主键
+      - keyProperty="id": 将生成的主键回填到 course.id 属性
+      
+      SQL: INSERT INTO course (name, credit, hours, dept_id) 
+           VALUES (#{name}, #{credit}, #{hours}, #{deptId})
+      
+      注意：
+      - 插入成功后，course.getId() 将返回数据库自动生成的主键值
+      - 这是 MyBatis 的 useGeneratedKeys 特性
+    -->
+    <insert id="insert" parameterType="Course" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course (name, credit, hours, dept_id)
+        VALUES (#{name}, #{credit}, #{hours}, #{deptId})
+    </insert>
+
+    <!--
+      按 ID 更新课程
+      
+      SQL: UPDATE course 
+           SET name = ?, credit = ?, hours = ?, dept_id = ? 
+           WHERE id = ?
+      
+      注意：
+      - 参数 course 必须包含 id 属性
+      - 所有字段都会被更新，包括可能为 null 的字段
+    -->
+    <update id="updateById" parameterType="Course">
+        UPDATE course
+        SET name = #{name},
+            credit = #{credit},
+            hours = #{hours},
+            dept_id = #{deptId}
+        WHERE id = #{id}
+    </update>
+
+    <!--
+      按 ID 删除课程
+      
+      SQL: DELETE FROM course WHERE id = ?
+      
+      注意事项：
+      1. 由于外键约束，直接删除有关联记录的课程会失败
+      2. 正确的删除顺序：
+         - 第一步：删除关联表记录（deleteTeacherCourseByCourseId）
+         - 第二步：删除课程记录（deleteById）
+      3. 或者使用 ON DELETE CASCADE（但不推荐，建议手动控制）
+      
+      示例代码：
+      // 先删关联
+      courseMapper.deleteTeacherCourseByCourseId(courseId);
+      // 再删课程
+      courseMapper.deleteById(courseId);
+    -->
+    <delete id="deleteById">
+        DELETE FROM course
+        WHERE id = #{id}
+    </delete>
+
+    <!--
+      按课程 ID 删除关联表记录
+      
+      用于级联删除课程时，先删除关联表中的记录
+      
+      SQL: DELETE FROM teacher_course WHERE course_id = ?
+      
+      设计说明：
+      - 关联表 teacher_course 有外键约束引用 course.id
+      - 因此必须先删除关联记录，才能删除课程
+      - 这体现了"先删子表，再删父表"的原则
+    -->
+    <delete id="deleteTeacherCourseByCourseId">
+        DELETE FROM teacher_course
+        WHERE course_id = #{courseId}
+    </delete>
+
+    <!--
+      插入教师-课程关联
+      
+      用于建立教师与课程的多对多关系
+      
+      SQL: INSERT INTO teacher_course (teacher_id, course_id, semester, school_year, class_hours)
+           VALUES (?, ?, ?, ?, ?)
+      
+      设计说明：
+      - 多对多关系需要通过中间表建立关联
+      - 中间表包含业务字段（学期、学年、授课课时）
+      - 唯一约束 uk_teacher_course_semester 保证同一教师同一学期不能教授同一门课程多次
+      
+      参数说明：
+      - teacherId: 教师ID（外键）
+      - courseId: 课程ID（外键）
+      - semester: 学期（如：2024-2025-1）
+      - schoolYear: 学年（如：2024-2025）
+      - classHours: 授课课时
+    -->
+    <insert id="insertTeacherCourse" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teacher_course (teacher_id, course_id, semester, school_year, class_hours)
+        VALUES (#{teacherId}, #{courseId}, #{semester}, #{schoolYear}, #{classHours})
+    </insert>
+
+</mapper>
