@@ -34,8 +34,8 @@
         SELECT id, name, age, dept_id
         FROM teacher
         WHERE dept_id = #{deptId}
-          AND age >= #{minAge}
-          AND age <= #{maxAge}
+          AND age &gt;= #{minAge}
+          AND age &lt;= #{maxAge}
     </select>
 
     <select id="selectByDynamicSql" resultMap="TeacherResultMap">
@@ -55,8 +55,8 @@
         SELECT id, name, age, dept_id
         FROM teacher
         WHERE dept_id = #{deptId}
-          AND age >= #{minAge}
-          AND age <= #{maxAge}
+          AND age &gt;= #{minAge}
+          AND age &lt;= #{maxAge}
     </select>
 
     <select id="count" resultType="int">

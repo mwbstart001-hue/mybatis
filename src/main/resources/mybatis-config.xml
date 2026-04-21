@@ -35,5 +35,6 @@
     <mappers>
         <mapper resource="mapper/TeacherMapper.xml"/>
         <mapper resource="mapper/DepartmentMapper.xml"/>
+        <mapper resource="mapper/CourseMapper.xml"/>
     </mappers>
 </configuration>

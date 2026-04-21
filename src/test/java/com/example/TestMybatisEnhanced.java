@@ -199,7 +199,13 @@ public class TestMybatisEnhanced {
             System.out.println("新插入教师 ID: " + generatedId);
             assertNotNull("生成的 ID 不应为 null", generatedId);
             
-            Teacher inserted = teacherMapper.selectById(generatedId);
+            // executeTransaction 已提交，新 session 应能查到
+            // 但当前测试的 sqlSession 是独立的，需要重新查询
+            SqlSession newSession = MyBatisUtil.openSession();
+            TeacherMapper newMapper = newSession.getMapper(TeacherMapper.class);
+            Teacher inserted = newMapper.selectById(generatedId);
+            newSession.close();
+
             assertNotNull("插入的教师应能查询到", inserted);
             assertEquals("姓名应匹配", "测试教师_事务提交", inserted.getName());
             
